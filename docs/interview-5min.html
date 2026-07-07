@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ReadyOn Time-Off Service — 5-Min Interview</title>
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&f[]=clash-display@500,600,700&display=swap">
+  <style>
+    :root {
+      --stage-bg: #0b1220;
+      --slide-bg: #0f172a;
+      --bg-secondary: #1e293b;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.15);
+      --accent-glow: rgba(56, 189, 248, 0.35);
+      --ok: #4ade80;
+      --warn: #fbbf24;
+      --font-display: 'Clash Display', sans-serif;
+      --font-body: 'Satoshi', sans-serif;
+      --title-size: 88px;
+      --h2-size: 52px;
+      --subtitle-size: 30px;
+      --body-size: 26px;
+      --small-size: 22px;
+      --step-size: 24px;
+      --slide-padding: 72px;
+      --slide-padding-dense: 56px 72px 48px;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --duration-normal: 0.55s;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 100%; height: 100%; margin: 0; overflow: hidden;
+      background: var(--stage-bg);
+    }
+    .deck-viewport {
+      position: fixed; inset: 0; overflow: hidden; background: var(--stage-bg);
+    }
+    .deck-stage {
+      position: absolute; left: 0; top: 0;
+      width: 1920px; height: 1080px; overflow: hidden;
+      transform-origin: 0 0; background: var(--slide-bg);
+    }
+    .slide {
+      position: absolute; inset: 0;
+      width: 1920px; height: 1080px; overflow: hidden;
+      display: block; visibility: hidden; opacity: 0; pointer-events: none;
+      background: var(--slide-bg);
+      padding: var(--slide-padding);
+      font-family: var(--font-body);
+      color: var(--text-primary);
+    }
+    .slide.active, .slide.visible {
+      visibility: visible; opacity: 1; pointer-events: auto; z-index: 1;
+    }
+    img, video, canvas, svg { max-width: 100%; max-height: 100%; }
+    .deck-controls {
+      position: fixed; left: 50%; bottom: 22px;
+      transform: translateX(-50%); z-index: 1000;
+      display: flex; align-items: center; gap: 16px;
+      font-family: var(--font-body); font-size: 14px;
+      color: var(--text-secondary);
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 999px; padding: 10px 20px;
+      backdrop-filter: blur(8px);
+    }
+    .deck-controls kbd {
+      background: var(--bg-secondary); border-radius: 6px;
+      padding: 2px 8px; font-size: 12px; color: var(--text-primary);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+      }
+    }
+
+    .slide::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 100% 0%, var(--accent-soft), transparent 55%),
+        radial-gradient(ellipse 50% 40% at 0% 100%, rgba(74, 222, 128, 0.06), transparent 50%);
+      pointer-events: none;
+    }
+    .slide-content { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; }
+    .eyebrow {
+      font-size: var(--small-size); letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--accent); font-weight: 700; margin-bottom: 20px;
+    }
+    h1 {
+      font-family: var(--font-display); font-size: var(--title-size);
+      line-height: 1.05; font-weight: 600; max-width: 14ch;
+    }
+    h2 {
+      font-family: var(--font-display); font-size: var(--h2-size);
+      line-height: 1.15; font-weight: 600; margin-bottom: 36px;
+    }
+    .slide-lifecycle {
+      padding: 44px 72px 36px;
+    }
+    .slide-lifecycle .eyebrow { margin-bottom: 14px; }
+    .slide-lifecycle h2 {
+      font-size: 46px; margin-bottom: 14px;
+    }
+    .slide-dense {
+      padding: var(--slide-padding-dense);
+    }
+    .slide-dense h2 { margin-bottom: 20px; font-size: 46px; }
+    .slide-db {
+      padding: 48px 72px 40px;
+    }
+    .slide-db .eyebrow { margin-bottom: 14px; }
+    .slide-db h2 { font-size: 46px; margin-bottom: 24px; }
+    table.db-table {
+      width: 100%; border-collapse: collapse; font-size: 22px;
+    }
+    table.db-table th, table.db-table td {
+      text-align: left; padding: 14px 18px; vertical-align: top;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+    }
+    table.db-table th {
+      color: var(--accent); font-weight: 600; font-size: 18px;
+      letter-spacing: 0.06em; text-transform: uppercase;
+    }
+    table.db-table td { color: var(--text-secondary); line-height: 1.45; }
+    table.db-table code {
+      font-family: 'Consolas', monospace; color: var(--text-primary); font-size: 21px;
+    }
+    table.db-table .ctx-readyon { color: var(--ok); font-size: 16px; font-weight: 600; }
+    table.db-table .ctx-hcm { color: var(--warn); font-size: 16px; font-weight: 600; }
+    .db-boundary {
+      margin-top: 22px; font-size: 20px; color: var(--text-secondary);
+      font-family: 'Consolas', monospace;
+    }
+    .db-boundary .hl { color: var(--accent); }
+    .db-boundary .dim { color: #64748b; }
+    .subtitle {
+      font-size: var(--subtitle-size); color: var(--text-secondary);
+      margin-top: 28px; max-width: 52ch; line-height: 1.45;
+    }
+    .footnote {
+      font-size: 20px; color: var(--text-secondary); margin-top: 16px;
+    }
+    .title-slide { justify-content: center; }
+    .title-slide .slide-content { justify-content: center; }
+    .title-meta {
+      margin-top: 48px; display: flex; gap: 24px; flex-wrap: wrap;
+    }
+    .pill {
+      font-size: var(--small-size); padding: 10px 18px; border-radius: 999px;
+      background: var(--accent-soft); border: 1px solid var(--accent-glow);
+      color: var(--accent);
+    }
+    ul.bullets {
+      list-style: none; display: flex; flex-direction: column; gap: 18px;
+      font-size: var(--body-size); line-height: 1.45; max-width: 58ch;
+    }
+    ul.bullets li {
+      padding-left: 28px; position: relative; color: var(--text-secondary);
+    }
+    ul.bullets li strong { color: var(--text-primary); font-weight: 600; }
+    ul.bullets li::before {
+      content: ''; position: absolute; left: 0; top: 12px;
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--accent); box-shadow: 0 0 12px var(--accent-glow);
+    }
+    ol.steps {
+      list-style: none; counter-reset: step;
+      display: flex; flex-direction: column; gap: 10px;
+      font-size: var(--step-size); line-height: 1.45;
+    }
+    ol.steps li {
+      counter-increment: step;
+      padding-left: 42px; position: relative;
+      color: var(--text-secondary);
+    }
+    ol.steps li strong { color: var(--text-primary); font-weight: 600; }
+    ol.steps li code { font-size: 0.92em; }
+    ol.steps li::before {
+      content: counter(step);
+      position: absolute; left: 0; top: 2px;
+      width: 28px; height: 28px; border-radius: 7px;
+      background: var(--accent-soft); border: 1px solid var(--accent-glow);
+      color: var(--accent); font-size: 15px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center;
+    }
+    ol.steps.compact { gap: 7px; font-size: 22px; line-height: 1.38; }
+    ol.steps.compact li { padding-left: 38px; }
+    ol.steps.compact li::before { width: 26px; height: 26px; font-size: 14px; top: 1px; }
+    ol.steps.medium { gap: 10px; font-size: 24px; line-height: 1.42; }
+    .slide-approve {
+      padding: 40px 72px 32px;
+    }
+    .slide-approve .eyebrow { margin-bottom: 10px; }
+    .slide-approve h2 {
+      font-size: 38px; margin-bottom: 10px; line-height: 1.2;
+    }
+    .slide-approve h2 code { font-size: 0.88em; }
+    .slide-approve ol.steps.medium {
+      gap: 7px; font-size: 26px; line-height: 1.36;
+    }
+    .slide-approve ol.steps.medium li { padding-left: 44px; }
+    .slide-approve ol.steps.medium li::before {
+      width: 30px; height: 30px; font-size: 16px; top: 1px;
+    }
+    .two-col {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 40px;
+      flex: 1; align-items: start;
+    }
+    .card {
+      background: rgba(30, 41, 59, 0.7);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+      border-radius: 16px; padding: 28px 32px;
+    }
+    .card h3 {
+      font-family: var(--font-display); font-size: 28px;
+      margin-bottom: 16px; color: var(--accent);
+    }
+    .card p, .card li {
+      font-size: var(--small-size); color: var(--text-secondary); line-height: 1.5;
+    }
+    .card ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    pre.flow {
+      font-family: 'Consolas', 'Monaco', monospace;
+      font-size: 20px; line-height: 1.55;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 12px; padding: 28px 32px;
+      color: #cbd5e1; white-space: pre;
+    }
+    pre.flow .hl { color: var(--accent); }
+    pre.flow .dim { color: #64748b; }
+    .metrics {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px;
+    }
+    .metric {
+      text-align: center; padding: 24px; border-radius: 14px;
+      background: var(--accent-soft); border: 1px solid var(--accent-glow);
+    }
+    .metric .num {
+      font-family: var(--font-display); font-size: 48px;
+      color: var(--accent); font-weight: 600;
+    }
+    .metric .lbl { font-size: 18px; color: var(--text-secondary); margin-top: 8px; }
+    .metrics.compact .metric { padding: 16px; }
+    .metrics.compact .metric .num { font-size: 36px; }
+    .metrics.compact .metric .lbl { font-size: 15px; }
+    .test-layout {
+      display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 24px; flex: 1; align-items: start;
+    }
+    .test-layout .card { padding: 20px 24px; }
+    .test-layout .card h3 { font-size: 24px; margin-bottom: 12px; }
+    .test-layout .card ul { gap: 6px; }
+    .test-layout .card li { font-size: 18px; }
+    .coverage-shot {
+      margin-top: 12px; text-align: center;
+    }
+    .coverage-shot img {
+      max-height: 240px; width: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+    }
+    .closing h1 { font-size: 72px; max-width: none; }
+    .reveal {
+      opacity: 0; transform: translateY(24px);
+      transition: opacity var(--duration-normal) var(--ease-out-expo),
+                  transform var(--duration-normal) var(--ease-out-expo);
+    }
+    .slide.visible .reveal { opacity: 1; transform: translateY(0); }
+    .reveal:nth-child(1) { transition-delay: 0.05s; }
+    .reveal:nth-child(2) { transition-delay: 0.12s; }
+    .reveal:nth-child(3) { transition-delay: 0.19s; }
+    .reveal:nth-child(4) { transition-delay: 0.26s; }
+    .reveal:nth-child(5) { transition-delay: 0.33s; }
+  </style>
+</head>
+<body>
+  <div class="deck-viewport">
+    <main class="deck-stage" id="deckStage">
+
+      <!-- ~20s -->
+      <section class="slide title-slide active">
+        <div class="slide-content">
+          <p class="eyebrow reveal">5-min overview</p>
+          <h1 class="reveal">ReadyOn Time-Off Microservice</h1>
+          <p class="subtitle reveal">
+            NestJS backend that manages time-off request lifecycle while keeping balance integrity with an external HCM system.
+          </p>
+          <div class="title-meta reveal">
+            <span class="pill">NestJS · SQLite · TypeORM</span>
+            <span class="pill">REST + Mock HCM</span>
+            <span class="pill">130 tests · ~98% coverage</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ~40s -->
+      <section class="slide">
+        <div class="slide-content">
+          <p class="eyebrow reveal">Project aim</p>
+          <h2 class="reveal">The sync problem</h2>
+          <ul class="bullets reveal">
+            <li><strong>HCM is source of truth</strong> — Workday/SAP owns balances; ReadyOn shows a cache.</li>
+            <li><strong>Stale cache is dangerous</strong> — HR can change balance between submit and approval.</li>
+            <li><strong>Critical paths call HCM realtime</strong> — create &amp; approve never trust cache alone.</li>
+            <li><strong>Batch sync</strong> — job-style refresh when the full corpus is needed.</li>
+          </ul>
+          <p class="subtitle reveal" style="margin-top: 32px;">
+            Example: employee sees 10 days → requests 2 → HCM drops to 1 before approval → we must reject, not double-spend.
+          </p>
+        </div>
+      </section>
+
+      <!-- ~40s -->
+      <section class="slide slide-dense">
+        <div class="slide-content">
+          <p class="eyebrow reveal">Boundary</p>
+          <h2 class="reveal">Bounded contexts</h2>
+          <div class="two-col">
+            <div class="card reveal">
+              <h3>ReadyOn service</h3>
+              <ul>
+                <li>Time-off requests &amp; lifecycle</li>
+                <li>Cached balances (<code>readyon_balances</code>)</li>
+                <li>HCM sync logs (<code>hcm_sync_logs</code>)</li>
+                <li>Approval locks (<code>approval_locks</code>)</li>
+              </ul>
+            </div>
+            <div class="card reveal">
+              <h3>Mock HCM (external boundary)</h3>
+              <ul>
+                <li>Realtime balance GET</li>
+                <li>Usage submission + idempotency</li>
+                <li>Batch balance export</li>
+                <li>Failure modes for tests</li>
+              </ul>
+            </div>
+          </div>
+          <pre class="flow reveal" style="margin-top: 28px; font-size: 18px; padding: 18px 24px;">ReadyOn Service  <span class="hl">→</span>  <span class="hl">HcmClient</span> (HTTP)  <span class="hl">→</span>  Mock HCM API  <span class="hl">→</span>  mock_hcm_* tables
+<span class="dim">✗ Never: ReadyOn Service → mock_hcm_balances directly</span></pre>
+        </div>
+      </section>
+
+      <!-- ~40s -->
+      <section class="slide slide-db">
+        <div class="slide-content">
+          <p class="eyebrow reveal">Data model</p>
+          <h2 class="reveal">Database tables</h2>
+          <table class="db-table reveal">
+            <thead>
+              <tr><th>Table</th><th>Context</th><th>Key details</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>readyon_balances</code></td>
+                <td class="ctx-readyon">ReadyOn</td>
+                <td>Cache · unique (employee_id, location_id) · available_days, last_synced_at</td>
+              </tr>
+              <tr>
+                <td><code>time_off_requests</code></td>
+                <td class="ctx-readyon">ReadyOn</td>
+                <td>Lifecycle · unique request_id · status, hcm_transaction_id, idempotency_key</td>
+              </tr>
+              <tr>
+                <td><code>hcm_sync_logs</code></td>
+                <td class="ctx-readyon">ReadyOn</td>
+                <td>Audit · REALTIME_BALANCE · BATCH_BALANCE · SUBMIT_USAGE</td>
+              </tr>
+              <tr>
+                <td><code>approval_locks</code></td>
+                <td class="ctx-readyon">ReadyOn</td>
+                <td>Concurrency · unique lock_key per employee:location · TTL expiry</td>
+              </tr>
+              <tr>
+                <td><code>mock_hcm_balances</code></td>
+                <td class="ctx-hcm">Mock HCM</td>
+                <td>Source of truth in tests · version for independent HR changes</td>
+              </tr>
+              <tr>
+                <td><code>mock_hcm_time_off_usages</code></td>
+                <td class="ctx-hcm">Mock HCM</td>
+                <td>Deductions · unique idempotency_key + external_request_id</td>
+              </tr>
+            </tbody>
+          </table>
+          <p class="db-boundary reveal">
+            ReadyOn <span class="hl">→</span> HcmClient <span class="hl">→</span> Mock HCM API <span class="hl">→</span> mock_hcm_*
+            <span class="dim"> — never direct table access</span>
+          </p>
+        </div>
+      </section>
+
+      <!-- ~30s -->
+      <section class="slide slide-lifecycle">
+        <div class="slide-content">
+          <p class="eyebrow reveal">Lifecycle · Create</p>
+          <h2 class="reveal"><code>POST /time-off-requests</code></h2>
+          <ol class="steps medium reveal">
+            <li>Validate <strong>requestedDays &gt; 0</strong> (else <code>INVALID_REQUEST_DAYS</code>)</li>
+            <li>Call HCM realtime <strong>GET /mock-hcm/balances</strong></li>
+            <li>On HCM transport failure → log sync FAILED → <code>HCM_UNAVAILABLE</code> / <code>HCM_INVALID_RESPONSE</code></li>
+            <li>On invalid dimension → log → <code>INVALID_DIMENSION</code></li>
+            <li>If <strong>availableDays &lt; requestedDays</strong> → <code>INSUFFICIENT_BALANCE</code></li>
+            <li>Generate <code>requestId</code>, persist row as <strong>PENDING_APPROVAL</strong></li>
+            <li>Upsert <code>readyon_balances</code> with latest HCM balance</li>
+            <li>Log <code>REALTIME_BALANCE</code> SUCCESS</li>
+            <li>Return created request payload</li>
+          </ol>
+          <p class="footnote reveal" style="margin-top: 8px;">Statuses: PENDING_APPROVAL → APPROVED | REJECTED | CANCELLED | FAILED_HCM_SUBMISSION</p>
+        </div>
+      </section>
+
+      <!-- ~45s -->
+      <section class="slide slide-lifecycle slide-approve">
+        <div class="slide-content">
+          <p class="eyebrow reveal">Lifecycle · Approve</p>
+          <h2 class="reveal"><code>POST /time-off-requests/:requestId/approve</code></h2>
+          <ol class="steps medium reveal">
+            <li>Load request; <code>REQUEST_NOT_FOUND</code> if missing</li>
+            <li>If already <strong>APPROVED</strong> → idempotent 200 replay (no HCM re-deduct)</li>
+            <li>If not <strong>PENDING_APPROVAL</strong> → <code>REQUEST_NOT_APPROVABLE</code></li>
+            <li>Acquire <code>approval_locks</code> for employeeId:locationId (retry → <code>APPROVAL_IN_PROGRESS</code>)</li>
+            <li>Re-load request after lock (race-safe double-check)</li>
+            <li>Repeat steps 2–3 on fresh row</li>
+            <li>HCM realtime balance check (same error handling as create)</li>
+            <li>Reject if HCM balance insufficient</li>
+            <li>Submit usage to HCM with idempotency key <strong>{requestId}:approval</strong></li>
+            <li>On HCM transport failure → log FAILED; malformed → <code>FAILED_HCM_SUBMISSION</code> + <code>HCM_INVALID_RESPONSE</code></li>
+            <li>On HCM insufficient at submit → <code>FAILED_HCM_SUBMISSION</code> + <code>INSUFFICIENT_BALANCE</code></li>
+            <li>Set <strong>APPROVED</strong>, store managerId, hcmTransactionId, idempotencyKey</li>
+            <li>Upsert cache with HCM <strong>remainingDays</strong></li>
+            <li>Log <code>SUBMIT_USAGE</code> SUCCESS</li>
+            <li>Release lock in <strong>finally</strong></li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ~25s -->
+      <section class="slide slide-lifecycle">
+        <div class="slide-content">
+          <p class="eyebrow reveal">Lifecycle · Reject</p>
+          <h2 class="reveal"><code>POST /time-off-requests/:requestId/reject</code></h2>
+          <ol class="steps reveal">
+            <li>Load request; <code>REQUEST_NOT_FOUND</code> if missing</li>
+            <li>Verify status is <strong>PENDING_APPROVAL</strong> (else <code>REQUEST_NOT_APPROVABLE</code>)</li>
+            <li>Set <strong>REJECTED</strong>, store managerId, optional rejectionReason</li>
+            <li>Persist — <strong>no HCM call, no balance change</strong></li>
+            <li>Return rejected payload</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ~25s -->
+      <section class="slide slide-lifecycle">
+        <div class="slide-content">
+          <p class="eyebrow reveal">Lifecycle · Cancel</p>
+          <h2 class="reveal"><code>POST /time-off-requests/:requestId/cancel</code></h2>
+          <ol class="steps medium reveal">
+            <li>Load request; <code>REQUEST_NOT_FOUND</code> if missing</li>
+            <li>Verify body <strong>employeeId</strong> matches request owner (else <code>EMPLOYEE_MISMATCH</code>)</li>
+            <li>Verify status is <strong>PENDING_APPROVAL</strong> (else <code>REQUEST_NOT_CANCELLABLE</code>)</li>
+            <li>Set <strong>CANCELLED</strong> (terminal)</li>
+            <li>Persist — <strong>no HCM usage filed</strong></li>
+            <li>Return cancelled payload</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- ~35s -->
+      <section class="slide">
+        <div class="slide-content">
+          <p class="eyebrow reveal">Integrity</p>
+          <h2 class="reveal">Concurrency &amp; idempotency</h2>
+          <div class="two-col">
+            <div class="card reveal">
+              <h3>Idempotent approval</h3>
+              <ul>
+                <li>Key: <code>{requestId}:approval</code></li>
+                <li>Duplicate approve → same HCM txn, no double deduct</li>
+                <li>Already APPROVED → 200 replay</li>
+              </ul>
+            </div>
+            <div class="card reveal">
+              <h3>Approval lock</h3>
+              <ul>
+                <li>Per <code>employeeId:locationId</code></li>
+                <li>Serializes competing approves</li>
+                <li>TTL + retry → <code>APPROVAL_IN_PROGRESS</code></li>
+                <li>E2E: race approve vs reject, balance competition</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ~30s -->
+      <section class="slide">
+        <div class="slide-content">
+          <p class="eyebrow reveal">Failure handling</p>
+          <h2 class="reveal">Defensive by design</h2>
+          <ul class="bullets reveal">
+            <li><strong>INSUFFICIENT_BALANCE</strong> — checked on create &amp; approve against HCM, not cache.</li>
+            <li><strong>HCM_UNAVAILABLE / HCM_INVALID_RESPONSE</strong> — 503 / 502; no fake success.</li>
+            <li><strong>IGNORE_INSUFFICIENT_BALANCE</strong> mock mode — proves ReadyOn pre-checks before submit.</li>
+            <li><strong>Stable error codes</strong> — <code>REQUEST_NOT_APPROVABLE</code>, <code>APPROVAL_IN_PROGRESS</code>, etc.</li>
+            <li><strong>Decimals</strong> — <code>availableDays</code> / <code>requestedDays</code> stored &amp; tested as decimals.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ~40s -->
+      <section class="slide slide-dense">
+        <div class="slide-content">
+          <p class="eyebrow reveal">Quality</p>
+          <h2 class="reveal">Test strategy</h2>
+          <div class="test-layout reveal">
+            <div>
+              <div class="card" style="margin-bottom: 20px;">
+                <h3>Unit (mocked HcmClient)</h3>
+                <ul>
+                  <li>Service rules in isolation</li>
+                  <li>Fast feedback on edge cases</li>
+                  <li>Approval lock scenarios</li>
+                </ul>
+              </div>
+              <div class="card">
+                <h3>E2E (Supertest + SQLite)</h3>
+                <ul>
+                  <li>Real HTTP + stateful mock HCM</li>
+                  <li>Stale cache, HCM failures, races</li>
+                  <li>86 unit + 44 E2E = <strong>130 total</strong></li>
+                </ul>
+              </div>
+              <div class="metrics compact" style="margin-top: 16px;">
+                <div class="metric"><div class="num">98%</div><div class="lbl">Lines</div></div>
+                <div class="metric"><div class="num">98%</div><div class="lbl">Stmts</div></div>
+                <div class="metric"><div class="num">98%</div><div class="lbl">Funcs</div></div>
+                <div class="metric"><div class="num">86%</div><div class="lbl">Branches</div></div>
+              </div>
+            </div>
+            <div class="coverage-shot">
+              <img src="test-coverage.png" alt="Jest test and coverage summary — 130 passed, ~98% coverage">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ~35s -->
+      <section class="slide">
+        <div class="slide-content">
+          <p class="eyebrow reveal">Production lens</p>
+          <h2 class="reveal">Trade-offs &amp; next steps</h2>
+          <div class="two-col">
+            <div class="card reveal">
+              <h3>Kept simple (take-home)</h3>
+              <ul>
+                <li>SQLite, single process</li>
+                <li>No real Workday/SAP auth</li>
+                <li>DB-level approval lock, not Redis</li>
+                <li>Single time-off bucket per employee/location</li>
+              </ul>
+            </div>
+            <div class="card reveal">
+              <h3>Would evolve</h3>
+              <ul>
+                <li>PostgreSQL + row/advisory locks</li>
+                <li>Outbox / queue for HCM retries</li>
+                <li>Observability on sync logs &amp; HCM latency</li>
+                <li>Vendor-specific HCM adapters behind HcmClient</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ~10s -->
+      <section class="slide closing">
+        <div class="slide-content">
+          <p class="eyebrow reveal">Thank you</p>
+          <h1 class="reveal">Questions?</h1>
+          <p class="subtitle reveal">
+            Repo: timeoff-service · TRD.md for full contracts
+          </p>
+          <div class="title-meta reveal">
+            <span class="pill">docs/interview-5min.html</span>
+            <span class="pill">docs/interview-deep-dive.html</span>
+            <span class="pill">← → navigate</span>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <div class="deck-controls" aria-live="polite">
+    <span id="slideCounter">1 / 13</span>
+    <span><kbd>←</kbd> <kbd>→</kbd> <kbd>Space</kbd></span>
+  </div>
+
+  <script>
+    class SlidePresentation {
+      constructor() {
+        this.slides = [...document.querySelectorAll('.slide')];
+        this.currentSlide = 0;
+        this.stage = document.getElementById('deckStage');
+        this.counter = document.getElementById('slideCounter');
+        this.setupStageScale();
+        this.setupKeyboardNav();
+        this.setupTouchNav();
+        this.setupWheelNav();
+        this.showSlide(0);
+      }
+
+      setupStageScale() {
+        const scale = () => {
+          const factor = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+          const x = (window.innerWidth - 1920 * factor) / 2;
+          const y = (window.innerHeight - 1080 * factor) / 2;
+          this.stage.style.transform = `translate(${x}px, ${y}px) scale(${factor})`;
+        };
+        scale();
+        window.addEventListener('resize', scale);
+      }
+
+      setupKeyboardNav() {
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+            e.preventDefault();
+            this.showSlide(this.currentSlide + 1);
+          } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+            e.preventDefault();
+            this.showSlide(this.currentSlide - 1);
+          } else if (e.key === 'Home') {
+            this.showSlide(0);
+          } else if (e.key === 'End') {
+            this.showSlide(this.slides.length - 1);
+          }
+        });
+      }
+
+      setupTouchNav() {
+        let startX = 0;
+        document.addEventListener('touchstart', (e) => {
+          startX = e.changedTouches[0].screenX;
+        }, { passive: true });
+        document.addEventListener('touchend', (e) => {
+          const dx = e.changedTouches[0].screenX - startX;
+          if (Math.abs(dx) < 50) return;
+          if (dx < 0) this.showSlide(this.currentSlide + 1);
+          else this.showSlide(this.currentSlide - 1);
+        }, { passive: true });
+      }
+
+      setupWheelNav() {
+        let locked = false;
+        document.addEventListener('wheel', (e) => {
+          if (locked) return;
+          if (Math.abs(e.deltaY) < 20) return;
+          locked = true;
+          setTimeout(() => { locked = false; }, 400);
+          if (e.deltaY > 0) this.showSlide(this.currentSlide + 1);
+          else this.showSlide(this.currentSlide - 1);
+        }, { passive: true });
+      }
+
+      showSlide(index) {
+        this.currentSlide = Math.max(0, Math.min(index, this.slides.length - 1));
+        this.slides.forEach((slide, i) => {
+          const on = i === this.currentSlide;
+          slide.classList.toggle('active', on);
+          slide.classList.toggle('visible', on);
+        });
+        this.counter.textContent = `${this.currentSlide + 1} / ${this.slides.length}`;
+      }
+    }
+
+    new SlidePresentation();
+  </script>
+</body>
+</html>

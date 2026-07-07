@@ -1,0 +1,45 @@
+how many use in 5  min
+card used
+card id 
+timestamp 
+amount 
+
+Map<Card_id, Trans_count_TreeMap>
+Map<String,TreeMap> transmap; 
+TreeMap<timestamp, Integer> ;
+
+static Class mytransystem{
+    Map<Card_id, Trans_count_TreeMap> system_map;  1m ids 0.05M id into one server 
+    
+    mytransystem(){
+        this.system_map=new HashMap<>();
+    }
+    public void add(String id,timestamp time, int amount){
+        system_map.putIfAbcent(id,new TreeMap<timestamp,Integer>());
+
+        TreeMap transmap=system_map.get(id);
+        transmap.put(time,transmap.getOrDefault(time,0)+1);
+    }
+    public int count(String id, timestamp now, seconds window){
+        int count=0;
+        TreeMap transmap=system_map.get(id);
+        if(transmap==null){
+            return 0; 
+        }
+        for(interate from now-window to now :transmap.keySet()){
+            count+=transmap.get(time);
+        }
+        return count; 
+    }
+
+
+}
+1900-01-01 2100-12-31 window of root to one days/weeks 
+1900-2000  2000-2100
+
+
+
+
+window is 1ms 
+
+regularly reconstruct tree 

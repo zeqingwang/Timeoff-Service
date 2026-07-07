@@ -1,0 +1,259 @@
+{
+  "info": {
+    "_postman_id": "c4f8a2b1-9e3d-4c7a-8f2e-1a2b3c4d5e6f",
+    "name": "ReadyOn Time-Off Service",
+    "description": "REST collection for local development (`npm start` / `npm run start:dev`). Default `baseUrl` is http://localhost:3000. Seed mock HCM balances before creating requests.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "employeeId", "value": "E1" },
+    { "key": "locationId", "value": "L1" },
+    { "key": "managerId", "value": "M1" },
+    { "key": "requestId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Mock HCM",
+      "item": [
+        {
+          "name": "Seed / update balance (test)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"{{employeeId}}\",\n  \"locationId\": \"{{locationId}}\",\n  \"availableDays\": 10,\n  \"isValid\": true\n}"
+            },
+            "url": "{{baseUrl}}/mock-hcm/test/balances",
+            "description": "Required before ReadyOn create/approve so HCM has a balance row."
+          },
+          "response": []
+        },
+        {
+          "name": "Set failure mode (test)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mode\": \"NONE\"\n}"
+            },
+            "url": "{{baseUrl}}/mock-hcm/test/failure-mode",
+            "description": "Modes: NONE, TIMEOUT, SERVER_ERROR, MALFORMED_RESPONSE, IGNORE_INSUFFICIENT_BALANCE"
+          },
+          "response": []
+        },
+        {
+          "name": "Get balance (HCM)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/mock-hcm/balances?employeeId={{employeeId}}&locationId={{locationId}}"
+          },
+          "response": []
+        },
+        {
+          "name": "Batch balances (HCM)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/mock-hcm/balances/batch"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "ReadyOn — Balances",
+      "item": [
+        {
+          "name": "GET balances (cache)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/balances?employeeId={{employeeId}}&locationId={{locationId}}&refresh=false",
+              "host": ["{{baseUrl}}"],
+              "path": ["balances"],
+              "query": [
+                { "key": "employeeId", "value": "{{employeeId}}" },
+                { "key": "locationId", "value": "{{locationId}}" },
+                { "key": "refresh", "value": "false" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "GET balances (refresh from HCM)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/balances?employeeId={{employeeId}}&locationId={{locationId}}&refresh=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["balances"],
+              "query": [
+                { "key": "employeeId", "value": "{{employeeId}}" },
+                { "key": "locationId", "value": "{{locationId}}" },
+                { "key": "refresh", "value": "true" }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "POST sync-from-hcm (batch)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/balances/sync-from-hcm"
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "ReadyOn — Time-off requests",
+      "item": [
+        {
+          "name": "Create time-off request",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200 || pm.response.code === 201) {",
+                  "  try {",
+                  "    const j = pm.response.json();",
+                  "    if (j.requestId) {",
+                  "      pm.collectionVariables.set('requestId', j.requestId);",
+                  "      console.log('Saved requestId:', j.requestId);",
+                  "    }",
+                  "  } catch (e) { console.warn(e); }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"{{employeeId}}\",\n  \"locationId\": \"{{locationId}}\",\n  \"requestedDays\": 2\n}"
+            },
+            "url": "{{baseUrl}}/time-off-requests"
+          },
+          "response": []
+        },
+        {
+          "name": "Get time-off request by id",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/time-off-requests/{{requestId}}",
+            "description": "Run **Create time-off request** first so `requestId` is set, or paste a `requestId` into the collection variable."
+          },
+          "response": []
+        },
+        {
+          "name": "List employee time-off requests",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/employees/{{employeeId}}/time-off-requests",
+              "host": ["{{baseUrl}}"],
+              "path": ["employees", "{{employeeId}}", "time-off-requests"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "PENDING_APPROVAL",
+                  "disabled": true
+                },
+                {
+                  "key": "locationId",
+                  "value": "{{locationId}}",
+                  "disabled": true
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Approve time-off request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"managerId\": \"{{managerId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/time-off-requests/{{requestId}}/approve"
+          },
+          "response": []
+        },
+        {
+          "name": "Reject time-off request",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"managerId\": \"{{managerId}}\",\n  \"reason\": \"No coverage\"\n}"
+            },
+            "url": "{{baseUrl}}/time-off-requests/{{requestId}}/reject"
+          },
+          "response": []
+        },
+        {
+          "name": "Cancel time-off request (employee)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employeeId\": \"{{employeeId}}\"\n}"
+            },
+            "url": "{{baseUrl}}/time-off-requests/{{requestId}}/cancel"
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}
